@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nature Diet – Pricing Simulator</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7F6F3;--surface:#FFF;--surface-alt:#F0EFEC;--border:#E2E0DB;--border-strong:#C8C5BD;--text:#1A1917;--text-secondary:#6B6860;--text-tertiary:#9C9890;--accent:#2D6A4F;--accent-light:#D8F3DC;--save:#2D6A4F;--save-bg:#D8F3DC;--loss:#9B2226;--loss-bg:#FDE8E8;--input-bg:#FFFDF5;--input-border:#D4A843;--input-glow:rgba(212,168,67,.15);--shadow-sm:0 1px 3px rgba(0,0,0,.04);--radius:10px;--radius-lg:16px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
+.mono{font-family:'DM Mono',monospace}
+.header{background:linear-gradient(135deg,#1B4332,#2D6A4F 50%,#40916C);padding:2.5rem 2rem 2rem;position:relative;overflow:hidden}
+.header::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 20% 80%,rgba(255,255,255,.06) 0%,transparent 50%),radial-gradient(circle at 80% 20%,rgba(255,255,255,.04) 0%,transparent 40%)}
+.header-inner{max-width:1200px;margin:0 auto;position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem}
+.header h1{font-size:1.75rem;font-weight:700;color:#fff;letter-spacing:-.03em}
+.header p{font-size:.9rem;color:rgba(255,255,255,.7);margin-top:.35rem}
+.header-badge{display:inline-flex;align-items:center;gap:.4rem;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);padding:.4rem .9rem;border-radius:100px;color:rgba(255,255,255,.9);font-size:.78rem;font-weight:500;backdrop-filter:blur(8px)}
+.header-badge .dot{width:6px;height:6px;border-radius:50%;background:#95D5B2}
+.container{max-width:1200px;margin:0 auto;padding:1.5rem 1.5rem 3rem}
+.input-strip{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem}
+.input-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem 1.5rem;box-shadow:var(--shadow-sm)}
+.input-card-label{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text-tertiary);margin-bottom:.6rem}
+.fx-row{display:flex;align-items:center;gap:.75rem}
+.fx-input{font-family:'DM Mono',monospace;font-size:1.5rem;font-weight:500;width:130px;border:2px solid var(--input-border);border-radius:8px;padding:.45rem .75rem;background:var(--input-bg);color:var(--text);text-align:center;outline:none;transition:all .2s}
+.fx-input:focus{box-shadow:0 0 0 4px var(--input-glow);border-color:#B8860B}
+.fx-label{font-size:.95rem;color:var(--text-secondary)}.fx-label strong{font-weight:600;color:var(--text)}
+.total-volume-display{font-family:'DM Mono',monospace;font-size:1.5rem;font-weight:500;color:var(--accent)}
+.main-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);overflow:hidden}
+.card-header{padding:1rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.6rem}
+.card-header h2{font-size:.9rem;font-weight:600}
+.card-icon{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;font-size:.85rem}
+.card-icon.green{background:var(--accent-light);color:var(--accent)}
+.card-icon.amber{background:#FEF3C7;color:#92400E}
+table{width:100%;border-collapse:collapse}
+th{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text-tertiary);padding:.7rem 1rem;text-align:right;background:var(--surface-alt);border-bottom:1px solid var(--border)}
+th:first-child{text-align:left}
+td{padding:.65rem 1rem;font-size:.85rem;text-align:right;border-bottom:1px solid var(--border)}
+td:first-child{text-align:left;font-weight:500}
+tr:last-child td{border-bottom:none}
+.qty-input{font-family:'DM Mono',monospace;font-size:.85rem;font-weight:500;width:100px;border:2px solid var(--input-border);border-radius:6px;padding:.35rem .5rem;background:var(--input-bg);color:var(--text);text-align:right;outline:none;transition:all .2s}
+.qty-input:focus{box-shadow:0 0 0 3px var(--input-glow);border-color:#B8860B}
+.total-row td{font-weight:700;background:var(--surface-alt);border-top:2px solid var(--border-strong);font-size:.88rem}
+.bonus-tier{display:flex;align-items:center;gap:.5rem;padding:.5rem 1rem;border-bottom:1px solid var(--border);font-size:.82rem;transition:background .2s}
+.bonus-tier:last-child{border-bottom:none}
+.bonus-pct{font-family:'DM Mono',monospace;font-weight:600;width:50px;text-align:center}
+.bonus-range{color:var(--text-secondary);flex:1}
+.bonus-tier.active{background:var(--accent-light)}
+.bonus-tier.active .bonus-pct{color:var(--accent)}
+.results-strip{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:.25rem}
+.result-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem 1.25rem;box-shadow:var(--shadow-sm)}
+.result-label{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text-tertiary);margin-bottom:.3rem}
+.result-value{font-family:'DM Mono',monospace;font-size:1.35rem;font-weight:600}
+.comparison-section{grid-column:1/-1;margin-top:.25rem}
+.cmp-save{color:var(--save)}.cmp-loss{color:var(--loss)}
+.cmp-tag{display:inline-flex;align-items:center;gap:.25rem;padding:.15rem .55rem;border-radius:100px;font-size:.72rem;font-weight:600;font-family:'DM Mono',monospace}
+.cmp-tag.save{background:var(--save-bg);color:var(--save)}
+.cmp-tag.loss{background:var(--loss-bg);color:var(--loss)}
+.bar-cell{width:140px}
+.bar-wrapper{height:8px;background:var(--surface-alt);border-radius:100px;overflow:hidden}
+.bar-fill{height:100%;border-radius:100px;transition:width .4s ease}
+.bar-fill.save{background:var(--save)}.bar-fill.loss{background:var(--loss)}
+.footer{grid-column:1/-1;text-align:center;padding:1.5rem;font-size:.75rem;color:var(--text-tertiary)}
+@media(max-width:900px){.input-strip,.main-grid{grid-template-columns:1fr}.results-strip{grid-template-columns:1fr 1fr}.main-grid>.comparison-section,.main-grid>.results-strip,.main-grid>.footer{grid-column:1}}
+@media(max-width:500px){.header h1{font-size:1.3rem}.results-strip{grid-template-columns:1fr}.container{padding:1rem}.bar-cell{display:none}}
+</style>
+</head>
+<body>
+<div class="header"><div class="header-inner"><div><h1>Nature Diet — Pricing Simulator</h1><p>Cost simulation tool · Volume incentives & FX impact</p></div><div class="header-badge"><span class="dot"></span> Dog Heroes × Nature Diet</div></div></div>
+<div class="container">
+<div class="input-strip">
+<div class="input-card"><div class="input-card-label">Exchange Rate</div><div class="fx-row"><input type="text" id="fxRate" class="fx-input" value="1.1800" inputmode="decimal"><span class="fx-label"><strong>GBP</strong> → <strong>EUR</strong></span></div></div>
+<div class="input-card"><div class="input-card-label">Total Volume (all products)</div><div class="fx-row"><span id="totalVolumeDisplay" class="total-volume-display">0</span><span class="fx-label">units</span></div></div>
+</div>
+<div class="main-grid">
+<div class="card"><div class="card-header"><div class="card-icon green">📦</div><h2>Order Volume & Unit Prices (GBP)</h2></div>
+<table><thead><tr><th>Product</th><th>Blended £</th><th>Quantity</th><th>Total £</th><th>Total €</th></tr></thead>
+<tbody>
+<tr><td>Chicken Bowl</td><td class="mono">£0.80</td><td><input class="qty-input" id="q0" type="text" inputmode="numeric" value="0"></td><td class="mono" id="tg0">£0.00</td><td class="mono" id="te0">€0.00</td></tr>
+<tr><td>Turkey Bowl</td><td class="mono">£0.95</td><td><input class="qty-input" id="q1" type="text" inputmode="numeric" value="0"></td><td class="mono" id="tg1">£0.00</td><td class="mono" id="te1">€0.00</td></tr>
+<tr><td>Lamb Bowl</td><td class="mono">£1.00</td><td><input class="qty-input" id="q2" type="text" inputmode="numeric" value="0"></td><td class="mono" id="tg2">£0.00</td><td class="mono" id="te2">€0.00</td></tr>
+<tr><td>Beef Bowl</td><td class="mono">£1.20</td><td><input class="qty-input" id="q3" type="text" inputmode="numeric" value="0"></td><td class="mono" id="tg3">£0.00</td><td class="mono" id="te3">€0.00</td></tr>
+<tr><td>Pork Bowl</td><td class="mono">£0.91</td><td><input class="qty-input" id="q4" type="text" inputmode="numeric" value="0"></td><td class="mono" id="tg4">£0.00</td><td class="mono" id="te4">€0.00</td></tr>
+</tbody>
+<tfoot><tr class="total-row"><td>Total</td><td></td><td id="footQty" style="text-align:right">0</td><td id="footGBP">£0.00</td><td id="footEUR">€0.00</td></tr></tfoot>
+</table></div>
+<div class="card"><div class="card-header"><div class="card-icon amber">🎯</div><h2>Volume Incentive Tiers (on GBP spend)</h2></div>
+<div class="bonus-tier" id="bt0"><span class="bonus-pct">3.00%</span><span class="bonus-range">£1,000,001 – £1,200,001</span></div>
+<div class="bonus-tier" id="bt1"><span class="bonus-pct">3.50%</span><span class="bonus-range">£1,200,001 – £1,400,001</span></div>
+<div class="bonus-tier" id="bt2"><span class="bonus-pct">3.75%</span><span class="bonus-range">£1,400,001 – £1,600,001</span></div>
+<div class="bonus-tier" id="bt3"><span class="bonus-pct">4.00%</span><span class="bonus-range">£1,600,001 – £1,800,001</span></div>
+<div class="bonus-tier" id="bt4"><span class="bonus-pct">4.25%</span><span class="bonus-range">£1,800,001 – £2,000,001</span></div>
+<div class="bonus-tier" id="bt5"><span class="bonus-pct">4.50%</span><span class="bonus-range">£2,000,001 – £3,000,000</span></div>
+<div class="bonus-tier" id="bt6"><span class="bonus-pct">4.75%</span><span class="bonus-range">£3,000,001 – £4,000,000</span></div>
+<div class="bonus-tier" id="bt7"><span class="bonus-pct">5.00%</span><span class="bonus-range">£4,000,001 +</span></div>
+<div style="padding:1rem 1.5rem;border-top:1px solid var(--border);background:var(--surface-alt);">
+<div style="display:flex;justify-content:space-between;align-items:center;">
+<div><div class="input-card-label" style="margin-bottom:.2rem">Applied Incentive</div><div id="appliedBonus" style="font-family:'DM Mono',monospace;font-size:1.4rem;font-weight:700;color:var(--accent)">0.00%</div></div>
+<div style="text-align:right"><div class="input-card-label" style="margin-bottom:.2rem">Incentive Value</div><div id="bonusValue" style="font-family:'DM Mono',monospace;font-size:1.4rem;font-weight:700;color:var(--accent)">£0.00</div></div>
+</div></div></div>
+<div class="results-strip">
+<div class="result-card"><div class="result-label">Gross Cost (GBP)</div><div class="result-value" id="resGrossGBP">£0.00</div></div>
+<div class="result-card"><div class="result-label">Net Cost After Incentive (GBP)</div><div class="result-value" id="resNetGBP">£0.00</div></div>
+<div class="result-card"><div class="result-label">Net Cost (EUR)</div><div class="result-value" id="resNetEUR">€0.00</div></div>
+<div class="result-card"><div class="result-label">Wtd. Avg Net Price / Unit (EUR)</div><div class="result-value" id="resAvgEUR">€0.0000</div></div>
+</div>
+<div class="comparison-section card"><div class="card-header"><div class="card-icon green">⚖️</div><h2>Nature Diet vs Pet Select — Net Price Comparison (EUR)</h2></div>
+<table><thead><tr><th>Product</th><th>Nature Diet €</th><th>Pet Select €</th><th>Delta €</th><th>Delta %</th><th></th><th class="bar-cell"></th></tr></thead>
+<tbody>
+<tr><td>Chicken Bowl</td><td class="mono" id="cn0">—</td><td class="mono">€0.9360</td><td class="mono" id="cd0">—</td><td class="mono" id="cx0">—</td><td id="ct0"></td><td class="bar-cell" id="cb0"></td></tr>
+<tr><td>Turkey Bowl</td><td class="mono" id="cn1">—</td><td class="mono">€1.0530</td><td class="mono" id="cd1">—</td><td class="mono" id="cx1">—</td><td id="ct1"></td><td class="bar-cell" id="cb1"></td></tr>
+<tr><td>Lamb Bowl</td><td class="mono" id="cn2">—</td><td class="mono">€1.2710</td><td class="mono" id="cd2">—</td><td class="mono" id="cx2">—</td><td id="ct2"></td><td class="bar-cell" id="cb2"></td></tr>
+<tr><td>Beef Bowl</td><td class="mono" id="cn3">—</td><td class="mono">€1.2080</td><td class="mono" id="cd3">—</td><td class="mono" id="cx3">—</td><td id="ct3"></td><td class="bar-cell" id="cb3"></td></tr>
+<tr><td>Pork Bowl</td><td class="mono" id="cn4">—</td><td class="mono">€1.1010</td><td class="mono" id="cd4">—</td><td class="mono" id="cx4">—</td><td id="ct4"></td><td class="bar-cell" id="cb4"></td></tr>
+</tbody>
+<tfoot><tr class="total-row"><td>Weighted Average</td><td id="cmpAvgND">—</td><td id="cmpAvgPS">—</td><td id="cmpAvgDelta">—</td><td id="cmpAvgPct">—</td><td id="cmpAvgTag"></td><td class="bar-cell"></td></tr></tfoot>
+</table></div>
+<div class="footer">Confidential — Dog Heroes (PETCO S.r.l.) · Nature Diet New Scenario April price list · Pet Select benchmark as of current commercial offer</div>
+</div>
+</div>
+<script>
+const P=[{b:.80,ps:.936},{b:.95,ps:1.053},{b:1.00,ps:1.271},{b:1.20,ps:1.208},{b:.91,ps:1.101}];
+const BT=[{p:.03,f:1000001},{p:.035,f:1200001},{p:.0375,f:1400001},{p:.04,f:1600001},{p:.0425,f:1800001},{p:.045,f:2000001},{p:.0475,f:3000001},{p:.05,f:4000001}];
+const $=id=>document.getElementById(id);
+const fm=(n,d=2)=>n.toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fi=n=>n.toLocaleString('en-GB');
+function gFX(){const v=parseFloat($('fxRate').value);return isNaN(v)||v<=0?1.18:v}
+function gQ(i){return parseInt($('q'+i).value.replace(/[^0-9]/g,'')||'0',10)}
+function gB(t){for(let i=BT.length-1;i>=0;i--)if(t>=BT[i].f)return{p:BT[i].p,i};return{p:0,i:-1}}
+function calc(){
+  const fx=gFX();let tQ=0,tG=0,tE=0;
+  for(let i=0;i<5;i++){const q=gQ(i),g=P[i].b*q,e=g*fx;tQ+=q;tG+=g;tE+=e;$('tg'+i).textContent='£'+fm(g);$('te'+i).textContent='€'+fm(e)}
+  $('footQty').textContent=fi(tQ);$('footGBP').textContent='£'+fm(tG);$('footEUR').textContent='€'+fm(tE);$('totalVolumeDisplay').textContent=fi(tQ);
+  const{p:bp,i:ai}=gB(tG),bv=tG*bp;
+  for(let i=0;i<8;i++)$('bt'+i).classList.toggle('active',i===ai);
+  $('appliedBonus').textContent=(bp*100).toFixed(2)+'%';$('bonusValue').textContent='£'+fm(bv);
+  const nG=tG-bv,nE=nG*fx,aE=tQ>0?nE/tQ:0;
+  $('resGrossGBP').textContent='£'+fm(tG);$('resNetGBP').textContent='£'+fm(nG);$('resNetEUR').textContent='€'+fm(nE);$('resAvgEUR').textContent='€'+fm(aE,4);
+  let sN=0,sP=0;
+  for(let i=0;i<5;i++){
+    const nd=P[i].b*(1-bp)*fx,ps=P[i].ps,d=nd-ps,dp=ps>0?(d/ps)*100:0,sv=d<=0,c=sv?'cmp-save':'cmp-loss',ap=Math.min(Math.abs(dp),30);
+    $('cn'+i).textContent='€'+fm(nd,4);$('cn'+i).className='mono';
+    $('cd'+i).textContent=(d>=0?'+':'')+'€'+fm(d,4);$('cd'+i).className='mono '+c;
+    $('cx'+i).textContent=(dp>=0?'+':'')+fm(dp,1)+'%';$('cx'+i).className='mono '+c;
+    $('ct'+i).innerHTML='<span class="cmp-tag '+(sv?'save':'loss')+'">'+(sv?'✓ Save':'✗ Extra')+'</span>';
+    $('cb'+i).innerHTML='<div class="bar-wrapper"><div class="bar-fill '+(sv?'save':'loss')+'" style="width:'+(ap/30*100)+'%"></div></div>';
+    sN+=nd*gQ(i);sP+=ps*gQ(i);
+  }
+  if(tQ>0){
+    const aN=sN/tQ,aP=sP/tQ,aD=aN-aP,aPc=aP>0?(aD/aP)*100:0,s=aD<=0,c=s?'cmp-save':'cmp-loss';
+    $('cmpAvgND').innerHTML='<span class="mono">€'+fm(aN,4)+'</span>';
+    $('cmpAvgPS').innerHTML='<span class="mono">€'+fm(aP,4)+'</span>';
+    $('cmpAvgDelta').innerHTML='<span class="mono '+c+'">'+(aD>=0?'+':'')+'€'+fm(aD,4)+'</span>';
+    $('cmpAvgPct').innerHTML='<span class="mono '+c+'">'+(aPc>=0?'+':'')+fm(aPc,1)+'%</span>';
+    $('cmpAvgTag').innerHTML='<span class="cmp-tag '+(s?'save':'loss')+'">'+(s?'✓ Save':'✗ Extra')+'</span>';
+  }else{['cmpAvgND','cmpAvgPS','cmpAvgDelta','cmpAvgPct','cmpAvgTag'].forEach(id=>$(id).textContent='—')}
+}
+$('fxRate').addEventListener('input',calc);
+$('fxRate').addEventListener('focus',function(){this.select()});
+for(let i=0;i<5;i++){
+  const inp=$('q'+i);
+  inp.addEventListener('input',calc);
+  inp.addEventListener('focus',function(){this.select()});
+  inp.addEventListener('blur',function(){const v=gQ(i);this.value=v===0?'0':fi(v)});
+}
+calc();
+</script>
+</body>
+</html>
